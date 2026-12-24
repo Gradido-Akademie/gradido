@@ -67,9 +67,10 @@ const FAST_MODE_BETA = 'fast-mode-2026-02-01'
  *
  * Keying 735 entries costs 0.41 $ instead of 1.95 $. It gives an entry ten or eleven words
  * where the old model gave six or seven, though, and that has two consequences in the GMS:
- * it has half as many words again to check there, which costs more than the keying saves
- * as long as the vocabulary grows, and entries that have little to do with each other touch
- * more often. The levels of brightness are set for that (`LEVEL_THRESHOLDS` in the GMS).
+ * every word of a newly keyed entry is checked there by a larger model, so keying many
+ * entries again costs far more there than here, and entries that have little to do with
+ * each other touch more often. The levels of brightness are set for that
+ * (`LEVEL_THRESHOLDS` in the GMS).
  *
  * Not the model an admin picks for Crea, and that is the important half. Crea's
  * output is a text for one human to read, so a different model there means different
@@ -79,7 +80,8 @@ const FAST_MODE_BETA = 'fast-mode-2026-02-01'
  *
  * A community that updates later is no harm meanwhile: entries keyed by the two models find
  * each other at least as well as two entries of the old one did (472 of 512 searches across
- * the two, 437 before). That is measured for these two models and says nothing about others.
+ * the two, 437 before), though some glow less brightly until both are keyed anew. That is
+ * measured for these two models and says nothing about others.
  *
  * ⚠️ The model and the two settings below are part of what `KEYING_INSTRUCTION_VERSION`
  * names. Change one of them and raise the version, or the old entries keep the words of the
@@ -623,13 +625,14 @@ export class AnthropicClient {
    * it come to about 23 $. The instruction alone is long enough for this model to cache.
    *
    * Answers with the record numbered 1, or with nothing. A record with any other number
-   * belongs to no entry and is dropped rather than guessed at. A missing one costs
-   * nothing - the entry keeps no keying and the next pass picks it up again.
+   * belongs to no entry and is dropped rather than guessed at. A missing one loses
+   * nothing - the entry keeps what it had and the next pass asks again.
    *
    * Nothing, too, where the model declines the entry: that is an answer about this one
    * sentence, not a failure of the API. Thrown, two declined entries next to each other
    * would look like an outage, end every pass at the same place, and nobody behind them
-   * would get their words. None of the 7,000 calls of the measurement was declined.
+   * would get their words. None of the 7,000 calls of the measurement was declined. A
+   * whole group of them at the head of the list would still end the pass there.
    */
   public async keyMatchingEntry(
     entry: KeyableEntry,

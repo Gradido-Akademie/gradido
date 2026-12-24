@@ -662,7 +662,7 @@ describe('the matching keying run and the switch it hangs on', () => {
     // An entry the model declines comes back as nothing (`keyMatchingEntry`), and nothing is
     // not a failing API: two of them next to each other must not keep everybody behind them
     // from getting their words.
-    it('goes on behind entries the model has no answer for, however many in a row', async () => {
+    it('goes on behind two entries in a row the model has no answer for', async () => {
       oneEntryWaiting(waitingEntry('e-1'), waitingEntry('e-2'), waitingEntry('e-3'))
       keyEntry
         .mockResolvedValueOnce(undefined)
