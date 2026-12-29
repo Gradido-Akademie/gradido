@@ -16,10 +16,13 @@ import { GradidoUnit } from 'shared'
 import { userFactoryDrizzle } from '@/seeds/factory/user'
 import {
   adminCreateContributionMessage,
+  adminDeleteContribution,
   adminUpdateContribution,
   confirmContribution,
   createContribution,
   createContributionMessage,
+  deleteContribution,
+  denyContribution,
   login,
   updateContribution,
 } from '@/seeds/graphql/mutations'
@@ -39,6 +42,8 @@ jest.mock('core', () => ({
   sendAddedContributionMessageEmail: jest.fn(),
   sendContributionChangedByModeratorEmail: jest.fn(),
   sendContributionConfirmedEmail: jest.fn(),
+  sendContributionDeletedEmail: jest.fn(),
+  sendContributionDeniedEmail: jest.fn(),
 }))
 
 const BIBI = 'bibi@bloxberg.de'
@@ -135,6 +140,21 @@ describe('a contribution that is confirmed while another request for it comes in
       () => ({ contributionId: id, message: 'Welche Beete?', messageType: 'DIALOG' }),
       "this contribution isn't unconfirmed!",
     ],
+    [
+      'its deletion by the member',
+      BIBI,
+      deleteContribution,
+      () => ({ id }),
+      'A confirmed contribution can not be deleted',
+    ],
+    [
+      'its deletion by the moderation',
+      PETER,
+      adminDeleteContribution,
+      () => ({ id }),
+      'A confirmed contribution can not be deleted',
+    ],
+    ['its denial', PETER, denyContribution, () => ({ id }), 'Contribution not found'],
   ])('stays confirmed, and refuses %s', async (_name, email, mutation, variables, refusal) => {
     await signInAs(email)
     const { answer, found } = await sentMeanwhile(mutation, variables(), {
